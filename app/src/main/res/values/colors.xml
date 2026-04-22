@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="board_background">#FFFFFF</color>
+    <color name="grid_line">#34495e</color>
+    <color name="cell_selected">#3498db</color>
+    <color name="cell_conflicting">#ecf0f1</color>
+    <color name="cell_starting_bg">#bdc3c7</color>
+    <color name="text_primary">#2c3e50</color>
+    <color name="text_starting">#2c3e50</color>
+    <color name="accent_blue">#2980b9</color>
+</resources>
