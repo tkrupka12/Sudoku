@@ -22,12 +22,6 @@ public class SudokuGame {
     private static final String PREFS_NAME = "SudokuPrefs";
     private static final String KEY_GRID = "SudokuGrid";
 
-    private final String[] puzzles = {
-            "530070000600195000098000060800060003400803001700020006060000280000419005000080079",
-            "000000000000003085001020000000507000004000100090000000500009007000040000000002000",
-            "003020600900305001001806400008102900700000008006708200002609500800203009005010300"
-    };
-
     public SudokuGame() {
         reset();
     }
@@ -85,19 +79,71 @@ public class SudokuGame {
         cellsLiveData.postValue(cells);
     }
 
+// Inside SudokuGame.java
+
     public void reset() {
         cells = new ArrayList<>();
-        String puzzle = puzzles[new Random().nextInt(puzzles.length)];
+        // Initialize an empty 9x9 grid of zeros
+        int[][] grid = new int[9][9];
 
-        for (int i = 0; i < puzzle.length(); i++) {
-            char c = puzzle.charAt(i);
-            int val = Character.getNumericValue(c);
-            cells.add(new Cell(i / 9, i % 9, val, val != 0));
+        // 1. Generate a full, valid solved board
+        fillBoard(grid);
+
+        // 2. Remove numbers to create the puzzle (difficulty: ~40 cells remaining)
+        removeDigits(grid, 40);
+
+        // 3. Convert the grid to your Cell objects
+        for (int r = 0; r < 9; r++) {
+            for (int c = 0; c < 9; c++) {
+                int val = grid[r][c];
+                cells.add(new Cell(r, c, val, val != 0));
+            }
         }
 
         cellsLiveData.postValue(cells);
         selectedRow = -1;
         selectedCol = -1;
         selectedCellLiveData.postValue(new Pair<>(-1, -1));
+    }
+
+    private boolean fillBoard(int[][] grid) {
+        for (int r = 0; r < 9; r++) {
+            for (int c = 0; c < 9; c++) {
+                if (grid[r][c] == 0) {
+                    List<Integer> nums = new java.util.ArrayList<>(java.util.Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9));
+                    java.util.Collections.shuffle(nums); // RANDOMIZATION
+                    for (int num : nums) {
+                        if (isValid(grid, r, c, num)) {
+                            grid[r][c] = num;
+                            if (fillBoard(grid)) return true;
+                            grid[r][c] = 0; // Backtrack
+                        }
+                    }
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private void removeDigits(int[][] grid, int count) {
+        int removed = 0;
+        Random rand = new Random();
+        while (removed < (81 - count)) {
+            int r = rand.nextInt(9);
+            int c = rand.nextInt(9);
+            if (grid[r][c] != 0) {
+                grid[r][c] = 0;
+                removed++;
+            }
+        }
+    }
+
+    private boolean isValid(int[][] grid, int r, int c, int num) {
+        for (int i = 0; i < 9; i++) {
+            if (grid[r][i] == num || grid[i][c] == num) return false;
+            if (grid[3 * (r / 3) + i / 3][3 * (c / 3) + i % 3] == num) return false;
+        }
+        return true;
     }
 }
