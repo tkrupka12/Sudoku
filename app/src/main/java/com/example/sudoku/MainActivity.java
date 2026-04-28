@@ -26,11 +26,10 @@ public class MainActivity extends AppCompatActivity implements SudokuBoardView.O
         setContentView(binding.getRoot());
 
         setSupportActionBar(binding.toolbar);
-
         viewModel = new ViewModelProvider(this).get(SudokuViewModel.class);
-
         binding.sudokuBoardView.registerListener(this);
 
+        // --- EXISTING OBSERVERS ---
         viewModel.getSudokuGame().selectedCellLiveData.observe(this, cell -> {
             if (cell != null) {
                 binding.sudokuBoardView.updateSelectedCellUI(cell.first, cell.second);
@@ -43,6 +42,13 @@ public class MainActivity extends AppCompatActivity implements SudokuBoardView.O
             }
         });
 
+        // --- NEW: NUMBER LOCK CHECKBOX LOGIC ---
+        // Make sure you have a CheckBox in your activity_main.xml with id 'lockCheckBox'
+        binding.lockCheckBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            viewModel.getSudokuGame().setNumberLockEnabled(isChecked);
+        });
+
+        // --- UPDATED: BUTTON LISTENERS ---
         List<Button> buttons = Arrays.asList(
                 binding.oneButton, binding.twoButton, binding.threeButton,
                 binding.fourButton, binding.fiveButton, binding.sixButton,
@@ -51,22 +57,37 @@ public class MainActivity extends AppCompatActivity implements SudokuBoardView.O
 
         for (int i = 0; i < buttons.size(); i++) {
             int finalI = i;
-            buttons.get(i).setOnClickListener(v -> viewModel.getSudokuGame().handleInput(finalI + 1));
+            buttons.get(i).setOnClickListener(v -> {
+                int number = finalI + 1;
+                // 1. Update the active number in the game
+                viewModel.getSudokuGame().setActiveNumber(number);
+
+                // 2. Only auto-fill if the user is NOT in lock mode
+                // (If they are in lock mode, the cell-touch handles it)
+                if (!viewModel.getSudokuGame().isNumberLockEnabled()) {
+                    viewModel.getSudokuGame().handleInput(number);
+                }
+            });
         }
 
+        // --- OTHER BUTTONS ---
         binding.deleteButton.setOnClickListener(v -> viewModel.getSudokuGame().delete());
-
         binding.saveButton.setOnClickListener(v -> viewModel.getSudokuGame().save(this));
-
         binding.resetButton.setOnClickListener(v -> viewModel.getSudokuGame().reset());
 
-        // Load saved game if exists
         viewModel.getSudokuGame().load(this);
     }
 
     @Override
     public void onCellTouched(int row, int col) {
+        // 1. Always update the selection
         viewModel.getSudokuGame().updateSelectedCell(row, col);
+
+        // 2. If locked, apply the number immediately
+        SudokuGame game = viewModel.getSudokuGame();
+        if (game.isNumberLockEnabled() && game.getActiveNumber() != 0) {
+            game.handleInput(game.getActiveNumber());
+        }
     }
 
     @Override

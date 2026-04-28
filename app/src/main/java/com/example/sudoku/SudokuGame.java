@@ -21,11 +21,28 @@ public class SudokuGame {
 
     private static final String PREFS_NAME = "SudokuPrefs";
     private static final String KEY_GRID = "SudokuGrid";
+    private int activeNumber = 0; // The number the user wants to lock
+    private boolean isNumberLockEnabled = false;
 
     public SudokuGame() {
         reset();
     }
 
+    public void setNumberLockEnabled(boolean enabled) {
+        this.isNumberLockEnabled = enabled;
+    }
+
+    public void setActiveNumber(int number) {
+        this.activeNumber = number;
+    }
+
+    public boolean isNumberLockEnabled() {
+        return isNumberLockEnabled;
+    }
+
+    public int getActiveNumber() {
+        return activeNumber;
+    }
     public void handleInput(int number) {
         if (selectedRow == -1 || selectedCol == -1) return;
         Cell cell = cells.get(selectedRow * 9 + selectedCol);
