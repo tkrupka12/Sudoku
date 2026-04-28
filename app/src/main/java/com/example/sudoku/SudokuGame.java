@@ -31,6 +31,12 @@ public class SudokuGame {
     public void setNumberLockEnabled(boolean enabled) {
         this.isNumberLockEnabled = enabled;
     }
+    public Cell getCell(int row, int col) {
+        if (row >= 0 && row < 9 && col >= 0 && col < 9) {
+            return cells.get(row * 9 + col);
+        }
+        return null;
+    }
 
     public void setActiveNumber(int number) {
         this.activeNumber = number;

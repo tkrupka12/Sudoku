@@ -80,13 +80,20 @@ public class MainActivity extends AppCompatActivity implements SudokuBoardView.O
 
     @Override
     public void onCellTouched(int row, int col) {
-        // 1. Always update the selection
-        viewModel.getSudokuGame().updateSelectedCell(row, col);
-
-        // 2. If locked, apply the number immediately
         SudokuGame game = viewModel.getSudokuGame();
+
+        // 1. Always update the selection (so the user sees the box move)
+        game.updateSelectedCell(row, col);
+
+        // 2. Conditional Fill logic
         if (game.isNumberLockEnabled() && game.getActiveNumber() != 0) {
-            game.handleInput(game.getActiveNumber());
+            Cell clickedCell = game.getCell(row, col);
+
+            // Only fill if the cell is empty (value == 0)
+            // And ensure it's not a starting cell (pre-filled by the puzzle)
+            if (clickedCell.getValue() == 0 && !clickedCell.isStartingCell()) {
+                game.handleInput(game.getActiveNumber());
+            }
         }
     }
 
