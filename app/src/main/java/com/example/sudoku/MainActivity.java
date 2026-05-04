@@ -220,11 +220,11 @@ public class MainActivity extends AppCompatActivity implements SudokuBoardView.O
             Button button = buttons.get(i);
             int number = i + 1;
             if (isLocked && number == activeNumber) {
-                button.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.md_theme_primaryFixedDim_highContrast)));
-                button.setTextColor(ContextCompat.getColor(this, R.color.white));
+                button.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.md_theme_primary)));
+                button.setTextColor(ContextCompat.getColor(this, R.color.md_theme_onPrimary));
             } else {
-                button.setBackgroundTintList(null);
-                button.setTextColor(ContextCompat.getColor(this, R.color.white));
+                button.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.md_theme_secondaryContainer)));
+                button.setTextColor(ContextCompat.getColor(this, R.color.md_theme_onSecondaryContainer));
             }
         }
     }

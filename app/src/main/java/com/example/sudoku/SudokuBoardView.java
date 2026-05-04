@@ -74,7 +74,7 @@ public class SudokuBoardView extends View {
         textPaint.setAntiAlias(true);
 
         startingCellTextPaint.setStyle(Paint.Style.FILL_AND_STROKE);
-        startingCellTextPaint.setColor(ContextCompat.getColor(context, R.color.md_theme_onSecondary_mediumContrast));
+        startingCellTextPaint.setColor(ContextCompat.getColor(context, R.color.md_theme_onSecondaryContainer));
         startingCellTextPaint.setTextSize(64F);
         startingCellTextPaint.setTypeface(Typeface.DEFAULT_BOLD);
         startingCellTextPaint.setAntiAlias(true);
