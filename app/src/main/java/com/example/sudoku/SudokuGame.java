@@ -114,9 +114,18 @@ public class SudokuGame {
 
     public void handleCellTouched(int row, int col) {
         updateSelectedCell(row, col);
-        if (isNumberLockEnabled && activeNumber != 0) {
+        if (shouldApplyActiveNumber(row, col)) {
             handleInput(activeNumber);
         }
+    }
+
+    private boolean shouldApplyActiveNumber(int row, int col) {
+        if (!isNumberLockEnabled || activeNumber == 0) {
+            return false;
+        }
+
+        Cell cell = cells.get(row * 9 + col);
+        return !cell.isStartingCell() && cell.getValue() == 0;
     }
 
     public void updateSelectedCell(int row, int col) {

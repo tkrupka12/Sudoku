@@ -105,6 +105,7 @@ public class MainActivity extends AppCompatActivity implements SudokuBoardView.O
                 int number = finalI + 1;
                 if (viewModel.getSudokuGame().isNumberLockEnabled()) {
                     viewModel.getSudokuGame().setActiveNumber(number);
+                    return;
                 }
                 viewModel.getSudokuGame().handleInput(number);
             });
