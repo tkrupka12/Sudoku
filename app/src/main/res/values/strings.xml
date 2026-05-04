@@ -9,6 +9,11 @@
     <string name="drawer_close">Close navigation drawer</string>
     <string name="about_title">About Sudoku</string>
     <string name="about_message">Sudoku App v1.0\nCreated as part of Android Project Requirements.\n\nFeatures:\n- MVC Architecture\n- Number Lock\n- Note Mode\n- Hints</string>
+    <string name="puzzle_solved_title">Puzzle Complete</string>
+    <string name="puzzle_solved_message">You solved the Sudoku correctly.</string>
+    <string name="new_game">New Game</string>
+    <string name="main_menu">Main Menu</string>
+    <string name="new_game_started">New Game Started</string>
 
     <string name="lorem_ipsum">
         Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam in scelerisque sem. Mauris

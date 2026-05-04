@@ -85,6 +85,13 @@ public class MainActivity extends AppCompatActivity implements SudokuBoardView.O
             }
         });
 
+        viewModel.getSudokuGame().puzzleSolvedLiveData.observe(this, isSolved -> {
+            if (Boolean.TRUE.equals(isSolved)) {
+                showPuzzleSolvedDialog();
+                viewModel.getSudokuGame().acknowledgePuzzleSolved();
+            }
+        });
+
         List<Button> buttons = Arrays.asList(
                 binding.oneButton, binding.twoButton, binding.threeButton,
                 binding.fourButton, binding.fiveButton, binding.sixButton,
@@ -192,6 +199,19 @@ public class MainActivity extends AppCompatActivity implements SudokuBoardView.O
                 .setTitle(R.string.how_to_play_title)
                 .setMessage(R.string.how_to_play_message)
                 .setPositiveButton("OK", null)
+                .show();
+    }
+
+    private void showPuzzleSolvedDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.puzzle_solved_title)
+                .setMessage(R.string.puzzle_solved_message)
+                .setCancelable(false)
+                .setPositiveButton(R.string.new_game, (dialog, which) -> {
+                    viewModel.getSudokuGame().reset(40);
+                    Snackbar.make(binding.getRoot(), R.string.new_game_started, Snackbar.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(R.string.main_menu, (dialog, which) -> finish())
                 .show();
     }
 

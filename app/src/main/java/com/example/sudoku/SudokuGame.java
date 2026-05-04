@@ -17,6 +17,7 @@ public class SudokuGame {
     public MutableLiveData<Boolean> wrongNumberLiveData = new MutableLiveData<>();
     public MutableLiveData<Integer> activeNumberLiveData = new MutableLiveData<>(0);
     public MutableLiveData<Boolean> numberLockLiveData = new MutableLiveData<>(false);
+    public MutableLiveData<Boolean> puzzleSolvedLiveData = new MutableLiveData<>(false);
 
     private int selectedRow = -1;
     private int selectedCol = -1;
@@ -33,6 +34,7 @@ public class SudokuGame {
     private int activeNumber = 0; // The number the user wants to lock
     private boolean isNumberLockEnabled = false;
     private boolean isNoteModeEnabled = false;
+    private boolean isPuzzleSolved = false;
 
     public SudokuGame() {
         cells = new ArrayList<>();
@@ -97,6 +99,7 @@ public class SudokuGame {
             }
         }
         cellsLiveData.postValue(cells);
+        updatePuzzleSolvedState();
     }
 
     public void delete() {
@@ -110,6 +113,7 @@ public class SudokuGame {
             cell.setValue(0);
         }
         cellsLiveData.postValue(cells);
+        updatePuzzleSolvedState();
     }
 
     public void handleCellTouched(int row, int col) {
@@ -143,6 +147,11 @@ public class SudokuGame {
         hintsLeft--;
         hintsLeftLiveData.postValue(hintsLeft);
         cellsLiveData.postValue(cells);
+        updatePuzzleSolvedState();
+    }
+
+    public void acknowledgePuzzleSolved() {
+        puzzleSolvedLiveData.postValue(false);
     }
 
     public boolean isBoardFull() {
@@ -206,6 +215,8 @@ public class SudokuGame {
 
         hintsLeft = prefs.getInt(KEY_HINTS, 3);
         hintsLeftLiveData.postValue(hintsLeft);
+        isPuzzleSolved = false;
+        puzzleSolvedLiveData.postValue(false);
 
         cells.clear();
         for (int i = 0; i < 81; i++) {
@@ -232,6 +243,7 @@ public class SudokuGame {
         }
 
         cellsLiveData.postValue(cells);
+        updatePuzzleSolvedState();
     }
 
     public void reset(int cellsToKeep) {
@@ -256,9 +268,24 @@ public class SudokuGame {
         hintsLeft = 3;
         hintsLeftLiveData.postValue(hintsLeft);
         cellsLiveData.postValue(cells);
+        isPuzzleSolved = false;
+        puzzleSolvedLiveData.postValue(false);
         selectedRow = -1;
         selectedCol = -1;
         selectedCellLiveData.postValue(new Pair<>(-1, -1));
+    }
+
+    private void updatePuzzleSolvedState() {
+        boolean solved = isBoardFull() && checkBoard();
+        if (solved && !isPuzzleSolved) {
+            isPuzzleSolved = true;
+            puzzleSolvedLiveData.postValue(true);
+            return;
+        }
+
+        if (!solved) {
+            isPuzzleSolved = false;
+        }
     }
 
     private boolean fillBoard(int[][] grid) {
