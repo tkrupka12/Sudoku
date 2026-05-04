@@ -7,6 +7,7 @@ import android.util.Pair;
 import androidx.lifecycle.MutableLiveData;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -310,16 +311,78 @@ public class SudokuGame {
     }
 
     private void removeDigits(int[][] grid, int count) {
+        List<Integer> positions = new ArrayList<>();
+        for (int i = 0; i < 81; i++) {
+            positions.add(i);
+        }
+
+        Collections.shuffle(positions, new Random());
+
         int removed = 0;
-        Random rand = new Random();
-        while (removed < (81 - count)) {
-            int r = rand.nextInt(9);
-            int c = rand.nextInt(9);
-            if (grid[r][c] != 0) {
-                grid[r][c] = 0;
+        int targetRemovals = 81 - count;
+        for (int position : positions) {
+            if (removed >= targetRemovals) {
+                break;
+            }
+
+            int row = position / 9;
+            int col = position % 9;
+            int currentValue = grid[row][col];
+            if (currentValue == 0) {
+                continue;
+            }
+
+            grid[row][col] = 0;
+            if (countSolutions(copyGrid(grid), 2) == 1) {
                 removed++;
+            } else {
+                grid[row][col] = currentValue;
             }
         }
+    }
+
+    public boolean hasUniqueSolution() {
+        int[][] grid = new int[9][9];
+        for (Cell cell : cells) {
+            grid[cell.getRow()][cell.getCol()] = cell.getValue();
+        }
+        return countSolutions(grid, 2) == 1;
+    }
+
+    private int[][] copyGrid(int[][] grid) {
+        int[][] copy = new int[9][9];
+        for (int row = 0; row < 9; row++) {
+            System.arraycopy(grid[row], 0, copy[row], 0, 9);
+        }
+        return copy;
+    }
+
+    private int countSolutions(int[][] grid, int limit) {
+        for (int row = 0; row < 9; row++) {
+            for (int col = 0; col < 9; col++) {
+                if (grid[row][col] != 0) {
+                    continue;
+                }
+
+                int solutions = 0;
+                for (int number = 1; number <= 9; number++) {
+                    if (!isValid(grid, row, col, number)) {
+                        continue;
+                    }
+
+                    grid[row][col] = number;
+                    solutions += countSolutions(grid, limit - solutions);
+                    grid[row][col] = 0;
+
+                    if (solutions >= limit) {
+                        return limit;
+                    }
+                }
+                return solutions;
+            }
+        }
+
+        return 1;
     }
 
     private boolean isValid(int[][] grid, int r, int c, int num) {
