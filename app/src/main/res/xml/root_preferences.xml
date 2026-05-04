@@ -1,0 +1,19 @@
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory app:title="Game Play">
+
+        <SwitchPreferenceCompat
+            app:key="highlight_numbers"
+            app:title="Highlight same numbers"
+            app:summary="Highlight all cells with the same number when one is selected"
+            app:defaultValue="true" />
+
+        <SwitchPreferenceCompat
+            app:key="error_checking"
+            app:title="Instant error checking"
+            app:summary="Show mistakes as you type"
+            app:defaultValue="true" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

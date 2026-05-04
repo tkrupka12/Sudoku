@@ -28,46 +28,70 @@ public class SudokuBoardView extends View {
     private OnTouchListener listener = null;
 
     private List<Cell> cells = null;
+    private int[][] solutionGrid = null;
+    private boolean highlightNumbers = true;
+    private boolean instantErrorChecking = true;
 
     private final Paint thickLinePaint = new Paint();
     private final Paint thinLinePaint = new Paint();
     private final Paint selectedCellPaint = new Paint();
     private final Paint conflictingCellPaint = new Paint();
+    private final Paint highlightedNumberPaint = new Paint();
     private final Paint textPaint = new Paint();
     private final Paint startingCellTextPaint = new Paint();
+    private final Paint errorTextPaint = new Paint();
     private final Paint startingCellBackgroundPaint = new Paint();
+    private final Paint errorCellPaint = new Paint();
+
+    private final Paint noteTextPaint = new Paint();
 
     public SudokuBoardView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
 
         thickLinePaint.setStyle(Paint.Style.STROKE);
-        thickLinePaint.setColor(ContextCompat.getColor(context, R.color.grid_line));
+        thickLinePaint.setColor(ContextCompat.getColor(context, R.color.black));
         thickLinePaint.setStrokeWidth(6F);
 
         thinLinePaint.setStyle(Paint.Style.STROKE);
-        thinLinePaint.setColor(ContextCompat.getColor(context, R.color.grid_line));
+        thinLinePaint.setColor(ContextCompat.getColor(context, R.color.black));
         thinLinePaint.setStrokeWidth(2F);
 
         selectedCellPaint.setStyle(Paint.Style.FILL);
-        selectedCellPaint.setColor(ContextCompat.getColor(context, R.color.cell_selected));
+        selectedCellPaint.setColor(ContextCompat.getColor(context, R.color.md_theme_primaryFixedDim_highContrast));
 
         conflictingCellPaint.setStyle(Paint.Style.FILL);
-        conflictingCellPaint.setColor(ContextCompat.getColor(context, R.color.cell_conflicting));
+        conflictingCellPaint.setColor(ContextCompat.getColor(context, R.color.md_theme_tertiary));
+
+        highlightedNumberPaint.setStyle(Paint.Style.FILL);
+        highlightedNumberPaint.setColor(Color.argb(100, 100, 200, 100)); // Pale green for same numbers
 
         textPaint.setStyle(Paint.Style.FILL_AND_STROKE);
-        textPaint.setColor(ContextCompat.getColor(context, R.color.text_primary));
+        textPaint.setColor(ContextCompat.getColor(context, R.color.black));
         textPaint.setTextSize(64F);
         textPaint.setAntiAlias(true);
 
         startingCellTextPaint.setStyle(Paint.Style.FILL_AND_STROKE);
-        startingCellTextPaint.setColor(ContextCompat.getColor(context, R.color.text_starting));
+        startingCellTextPaint.setColor(ContextCompat.getColor(context, R.color.md_theme_onSecondary_mediumContrast));
         startingCellTextPaint.setTextSize(64F);
         startingCellTextPaint.setTypeface(Typeface.DEFAULT_BOLD);
         startingCellTextPaint.setAntiAlias(true);
 
+        errorTextPaint.setStyle(Paint.Style.FILL_AND_STROKE);
+        errorTextPaint.setTextSize(64F);
+        errorTextPaint.setTypeface(Typeface.DEFAULT_BOLD);
+        errorTextPaint.setAntiAlias(true);
+
+        noteTextPaint.setStyle(Paint.Style.FILL_AND_STROKE);
+        noteTextPaint.setColor(ContextCompat.getColor(context, R.color.black));
+        noteTextPaint.setTextSize(20F);
+        noteTextPaint.setAntiAlias(true);
+
         startingCellBackgroundPaint.setStyle(Paint.Style.FILL);
-        startingCellBackgroundPaint.setColor(ContextCompat.getColor(context, R.color.cell_starting_bg));
-    }
+        startingCellBackgroundPaint.setColor(ContextCompat.getColor(context, R.color.md_theme_secondaryContainer_mediumContrast));
+
+        errorCellPaint.setStyle(Paint.Style.FILL);
+        errorCellPaint.setColor(Color.argb(100, 255, 0, 0)); // Red for errors
+          }
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
@@ -79,7 +103,7 @@ public class SudokuBoardView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         cellSizePixels = (float) getWidth() / size;
-        canvas.drawColor(ContextCompat.getColor(getContext(), R.color.board_background));
+        canvas.drawColor(ContextCompat.getColor(getContext(), R.color.white));
         fillCells(canvas);
         drawLines(canvas);
         drawText(canvas);
@@ -88,17 +112,33 @@ public class SudokuBoardView extends View {
     private void fillCells(Canvas canvas) {
         if (cells == null) return;
 
+        int selectedValue = -1;
+        if (selectedRow != -1 && selectedCol != -1) {
+            selectedValue = cells.get(selectedRow * size + selectedCol).getValue();
+        }
+
         for (Cell cell : cells) {
             int r = cell.getRow();
             int c = cell.getCol();
+            int value = cell.getValue();
+
+            // 1. Base backgrounds
             if (cell.isStartingCell()) {
                 fillCell(canvas, r, c, startingCellBackgroundPaint);
-            } else if (r == selectedRow && c == selectedCol) {
+            }
+
+            // 2. Selection, Highlights, and Conflicts
+            if (r == selectedRow && c == selectedCol) {
                 fillCell(canvas, r, c, selectedCellPaint);
-            } else if (r == selectedRow || c == selectedCol) {
+            } else if (highlightNumbers && selectedValue != -1 && value == selectedValue && selectedValue != 0) {
+                fillCell(canvas, r, c, highlightedNumberPaint);
+            } else if (selectedRow != -1 && (r == selectedRow || c == selectedCol || (r / sqrtSize == selectedRow / sqrtSize && c / sqrtSize == selectedCol / sqrtSize))) {
                 fillCell(canvas, r, c, conflictingCellPaint);
-            } else if (selectedRow != -1 && r / sqrtSize == selectedRow / sqrtSize && c / sqrtSize == selectedCol / sqrtSize) {
-                fillCell(canvas, r, c, conflictingCellPaint);
+            }
+
+            // 3. Error highlight (Translucent red overlay)
+            if (instantErrorChecking && solutionGrid != null && value != 0 && value != solutionGrid[r][c]) {
+                fillCell(canvas, r, c, errorCellPaint);
             }
         }
     }
@@ -140,7 +180,15 @@ public class SudokuBoardView extends View {
             if (value != 0) {
                 String valString = String.valueOf(value);
 
-                Paint paintToUse = cell.isStartingCell() ? startingCellTextPaint : textPaint;
+                Paint paintToUse;
+                if (cell.isStartingCell()) {
+                    paintToUse = startingCellTextPaint;
+                } else if (instantErrorChecking && solutionGrid != null && value != solutionGrid[r][c]) {
+                    paintToUse = errorTextPaint;
+                } else {
+                    paintToUse = textPaint;
+                }
+
                 Rect textBounds = new Rect();
                 paintToUse.getTextBounds(valString, 0, valString.length(), textBounds);
                 float textWidth = paintToUse.measureText(valString);
@@ -148,6 +196,24 @@ public class SudokuBoardView extends View {
 
                 canvas.drawText(valString, (c * cellSizePixels) + cellSizePixels / 2 - textWidth / 2,
                         (r * cellSizePixels) + cellSizePixels / 2 + textHeight / 2, paintToUse);
+            } else if (!cell.getNotes().isEmpty()) {
+                // Draw notes
+                float noteSize = cellSizePixels / 3f;
+                for (int note : cell.getNotes()) {
+                    int noteRow = (note - 1) / 3;
+                    int noteCol = (note - 1) % 3;
+                    String noteString = String.valueOf(note);
+                    
+                    Rect textBounds = new Rect();
+                    noteTextPaint.getTextBounds(noteString, 0, noteString.length(), textBounds);
+                    float textWidth = noteTextPaint.measureText(noteString);
+                    float textHeight = textBounds.height();
+                    
+                    float x = c * cellSizePixels + noteCol * noteSize + noteSize / 2 - textWidth / 2;
+                    float y = r * cellSizePixels + noteRow * noteSize + noteSize / 2 + textHeight / 2;
+                    
+                    canvas.drawText(noteString, x, y, noteTextPaint);
+                }
             }
         }
     }
@@ -185,6 +251,21 @@ public class SudokuBoardView extends View {
 
     public void updateCells(List<Cell> cells) {
         this.cells = cells;
+        invalidate();
+    }
+
+    public void setSolutionGrid(int[][] solution) {
+        this.solutionGrid = solution;
+        invalidate();
+    }
+
+    public void setHighlightNumbers(boolean highlight) {
+        this.highlightNumbers = highlight;
+        invalidate();
+    }
+
+    public void setInstantErrorChecking(boolean errorChecking) {
+        this.instantErrorChecking = errorChecking;
         invalidate();
     }
 

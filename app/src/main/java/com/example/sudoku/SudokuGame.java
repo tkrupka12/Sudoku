@@ -13,24 +13,48 @@ import java.util.Random;
 public class SudokuGame {
     public MutableLiveData<Pair<Integer, Integer>> selectedCellLiveData = new MutableLiveData<>();
     public MutableLiveData<List<Cell>> cellsLiveData = new MutableLiveData<>();
+    public MutableLiveData<Integer> hintsLeftLiveData = new MutableLiveData<>();
+    public MutableLiveData<Boolean> wrongNumberLiveData = new MutableLiveData<>();
+    public MutableLiveData<Integer> activeNumberLiveData = new MutableLiveData<>(0);
+    public MutableLiveData<Boolean> numberLockLiveData = new MutableLiveData<>(false);
 
     private int selectedRow = -1;
     private int selectedCol = -1;
+    private int hintsLeft = 3;
 
     private List<Cell> cells;
+    private int[][] solutionGrid = new int[9][9];
 
     private static final String PREFS_NAME = "SudokuPrefs";
     private static final String KEY_GRID = "SudokuGrid";
+    private static final String KEY_SOLUTION = "SudokuSolution";
+    private static final String KEY_HINTS = "SudokuHints";
+
     private int activeNumber = 0; // The number the user wants to lock
     private boolean isNumberLockEnabled = false;
+    private boolean isNoteModeEnabled = false;
 
     public SudokuGame() {
-        reset();
+        cells = new ArrayList<>();
+        reset(40);
     }
 
     public void setNumberLockEnabled(boolean enabled) {
         this.isNumberLockEnabled = enabled;
+        this.numberLockLiveData.postValue(enabled);
+        if (!enabled) {
+            setActiveNumber(0);
+        }
     }
+
+    public void setNoteModeEnabled(boolean enabled) {
+        this.isNoteModeEnabled = enabled;
+    }
+
+    public boolean isNoteModeEnabled() {
+        return isNoteModeEnabled;
+    }
+
     public Cell getCell(int row, int col) {
         if (row >= 0 && row < 9 && col >= 0 && col < 9) {
             return cells.get(row * 9 + col);
@@ -40,6 +64,7 @@ public class SudokuGame {
 
     public void setActiveNumber(int number) {
         this.activeNumber = number;
+        this.activeNumberLiveData.postValue(number);
     }
 
     public boolean isNumberLockEnabled() {
@@ -49,12 +74,28 @@ public class SudokuGame {
     public int getActiveNumber() {
         return activeNumber;
     }
+
+    public int[][] getSolutionGrid() {
+        return solutionGrid;
+    }
+
     public void handleInput(int number) {
         if (selectedRow == -1 || selectedCol == -1) return;
         Cell cell = cells.get(selectedRow * 9 + selectedCol);
         if (cell.isStartingCell()) return;
 
-        cell.setValue(number);
+        if (isNoteModeEnabled) {
+            if (number == 0) {
+                cell.clearNotes();
+            } else {
+                cell.toggleNote(number);
+            }
+        } else {
+            cell.setValue(number);
+            if (number != 0 && number != solutionGrid[selectedRow][selectedCol]) {
+                wrongNumberLiveData.postValue(true);
+            }
+        }
         cellsLiveData.postValue(cells);
     }
 
@@ -63,8 +104,19 @@ public class SudokuGame {
         Cell cell = cells.get(selectedRow * 9 + selectedCol);
         if (cell.isStartingCell()) return;
 
-        cell.setValue(0);
+        if (isNoteModeEnabled) {
+            cell.clearNotes();
+        } else {
+            cell.setValue(0);
+        }
         cellsLiveData.postValue(cells);
+    }
+
+    public void handleCellTouched(int row, int col) {
+        updateSelectedCell(row, col);
+        if (isNumberLockEnabled && activeNumber != 0) {
+            handleInput(activeNumber);
+        }
     }
 
     public void updateSelectedCell(int row, int col) {
@@ -73,49 +125,118 @@ public class SudokuGame {
         selectedCellLiveData.postValue(new Pair<>(row, col));
     }
 
+    public void useHint() {
+        if (hintsLeft <= 0 || selectedRow == -1 || selectedCol == -1) return;
+        Cell cell = cells.get(selectedRow * 9 + selectedCol);
+        if (cell.isStartingCell() || cell.getValue() != 0) return;
+
+        cell.setValue(solutionGrid[selectedRow][selectedCol]);
+        hintsLeft--;
+        hintsLeftLiveData.postValue(hintsLeft);
+        cellsLiveData.postValue(cells);
+    }
+
+    public boolean isBoardFull() {
+        for (Cell cell : cells) {
+            if (cell.getValue() == 0) return false;
+        }
+        return true;
+    }
+
+    public boolean checkBoard() {
+        for (int r = 0; r < 9; r++) {
+            for (int c = 0; c < 9; c++) {
+                if (cells.get(r * 9 + c).getValue() != solutionGrid[r][c]) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     public void save(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sbGrid = new StringBuilder();
+        StringBuilder sbSolution = new StringBuilder();
         for (Cell cell : cells) {
-            sb.append(cell.getValue());
-            sb.append(cell.isStartingCell() ? "S" : "U");
-            sb.append(",");
+            sbGrid.append(cell.getValue());
+            sbGrid.append(cell.isStartingCell() ? "S" : "U");
+            // Append notes: N followed by digits, e.g., N125
+            sbGrid.append("N");
+            for (int note : cell.getNotes()) {
+                sbGrid.append(note);
+            }
+            sbGrid.append(",");
         }
-        prefs.edit().putString(KEY_GRID, sb.toString()).apply();
+        for (int r = 0; r < 9; r++) {
+            for (int c = 0; c < 9; c++) {
+                sbSolution.append(solutionGrid[r][c]).append(",");
+            }
+        }
+        prefs.edit()
+                .putString(KEY_GRID, sbGrid.toString())
+                .putString(KEY_SOLUTION, sbSolution.toString())
+                .putInt(KEY_HINTS, hintsLeft)
+                .apply();
     }
 
     public void load(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         String savedGrid = prefs.getString(KEY_GRID, null);
-        if (savedGrid == null) return;
+        String savedSolution = prefs.getString(KEY_SOLUTION, null);
+        if (savedGrid == null || savedSolution == null) {
+            reset(35);
+            return;
+        }
 
-        String[] cellData = savedGrid.split(",");
-        if (cellData.length != 81) return;
+        String[] cellStrings = savedGrid.split(",");
+        if (cellStrings.length != 81) {
+            reset(35);
+            return;
+        }
+
+        hintsLeft = prefs.getInt(KEY_HINTS, 3);
+        hintsLeftLiveData.postValue(hintsLeft);
 
         cells.clear();
         for (int i = 0; i < 81; i++) {
-            String data = cellData[i];
+            String data = cellStrings[i];
             int value = Character.getNumericValue(data.charAt(0));
             boolean isStarting = data.charAt(1) == 'S';
-            cells.add(new Cell(i / 9, i % 9, value, isStarting));
+            Cell cell = new Cell(i / 9, i % 9, value, isStarting);
+            
+            // Parse notes
+            int nPos = data.indexOf('N');
+            if (nPos != -1) {
+                for (int j = nPos + 1; j < data.length(); j++) {
+                    cell.toggleNote(Character.getNumericValue(data.charAt(j)));
+                }
+            }
+            cells.add(cell);
         }
+
+        String[] solutionData = savedSolution.split(",");
+        if (solutionData.length >= 81) {
+            for (int i = 0; i < 81; i++) {
+                solutionGrid[i / 9][i % 9] = Integer.parseInt(solutionData[i]);
+            }
+        }
+
         cellsLiveData.postValue(cells);
     }
 
-// Inside SudokuGame.java
-
-    public void reset() {
-        cells = new ArrayList<>();
-        // Initialize an empty 9x9 grid of zeros
+    public void reset(int cellsToKeep) {
+        cells.clear();
         int[][] grid = new int[9][9];
-
-        // 1. Generate a full, valid solved board
         fillBoard(grid);
+        
+        // Copy filled board as solution
+        for(int r=0; r<9; r++) {
+            System.arraycopy(grid[r], 0, solutionGrid[r], 0, 9);
+        }
 
-        // 2. Remove numbers to create the puzzle (difficulty: ~40 cells remaining)
-        removeDigits(grid, 40);
+        removeDigits(grid, cellsToKeep);
 
-        // 3. Convert the grid to your Cell objects
         for (int r = 0; r < 9; r++) {
             for (int c = 0; c < 9; c++) {
                 int val = grid[r][c];
@@ -123,6 +244,8 @@ public class SudokuGame {
             }
         }
 
+        hintsLeft = 3;
+        hintsLeftLiveData.postValue(hintsLeft);
         cellsLiveData.postValue(cells);
         selectedRow = -1;
         selectedCol = -1;
@@ -133,13 +256,14 @@ public class SudokuGame {
         for (int r = 0; r < 9; r++) {
             for (int c = 0; c < 9; c++) {
                 if (grid[r][c] == 0) {
-                    List<Integer> nums = new java.util.ArrayList<>(java.util.Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9));
-                    java.util.Collections.shuffle(nums); // RANDOMIZATION
+                    List<Integer> nums = new ArrayList<>();
+                    for (int i = 1; i <= 9; i++) nums.add(i);
+                    java.util.Collections.shuffle(nums);
                     for (int num : nums) {
                         if (isValid(grid, r, c, num)) {
                             grid[r][c] = num;
                             if (fillBoard(grid)) return true;
-                            grid[r][c] = 0; // Backtrack
+                            grid[r][c] = 0;
                         }
                     }
                     return false;
