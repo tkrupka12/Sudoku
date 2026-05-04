@@ -11,7 +11,7 @@
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/cell_conflicting">
+        android:background="@color/md_theme_background">
 
         <com.google.android.material.appbar.AppBarLayout
             android:layout_width="match_parent"
@@ -22,7 +22,7 @@
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
-                app:titleTextColor="@color/white" />
+                app:titleTextColor="@color/md_theme_onSurface" />
 
         </com.google.android.material.appbar.AppBarLayout>
 
@@ -64,15 +64,15 @@
                         android:layout_height="wrap_content"
                         android:columnCount="3">
 
-                        <Button android:id="@+id/oneButton" style="@style/Widget.Material3.Button.ElevatedButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_columnWeight="1" android:layout_margin="1dp" android:padding="0dp" android:text="1" android:textColor="@color/white" />
-                        <Button android:id="@+id/twoButton" style="@style/Widget.Material3.Button.ElevatedButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_columnWeight="1" android:layout_margin="1dp" android:padding="0dp" android:text="2" android:textColor="@color/white" />
-                        <Button android:id="@+id/threeButton" style="@style/Widget.Material3.Button.ElevatedButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_columnWeight="1" android:layout_margin="1dp" android:padding="0dp" android:text="3" android:textColor="@color/white" />
-                        <Button android:id="@+id/fourButton" style="@style/Widget.Material3.Button.ElevatedButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_columnWeight="1" android:layout_margin="1dp" android:padding="0dp" android:text="4" android:textColor="@color/white" />
-                        <Button android:id="@+id/fiveButton" style="@style/Widget.Material3.Button.ElevatedButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_columnWeight="1" android:layout_margin="1dp" android:padding="0dp" android:text="5" android:textColor="@color/white" />
-                        <Button android:id="@+id/sixButton" style="@style/Widget.Material3.Button.ElevatedButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_columnWeight="1" android:layout_margin="1dp" android:padding="0dp" android:text="6" android:textColor="@color/white" />
-                        <Button android:id="@+id/sevenButton" style="@style/Widget.Material3.Button.ElevatedButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_columnWeight="1" android:layout_margin="1dp" android:padding="0dp" android:text="7" android:textColor="@color/white" />
-                        <Button android:id="@+id/eightButton" style="@style/Widget.Material3.Button.ElevatedButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_columnWeight="1" android:layout_margin="1dp" android:padding="0dp" android:text="8" android:textColor="@color/white" />
-                        <Button android:id="@+id/nineButton" style="@style/Widget.Material3.Button.ElevatedButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_columnWeight="1" android:layout_margin="1dp" android:padding="0dp" android:text="9" android:textColor="@color/white" />
+                        <Button android:id="@+id/oneButton" style="@style/Widget.Material3.Button.ElevatedButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_columnWeight="1" android:layout_margin="1dp" android:padding="0dp" android:text="1" android:textColor="@color/md_theme_onPrimary" />
+                        <Button android:id="@+id/twoButton" style="@style/Widget.Material3.Button.ElevatedButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_columnWeight="1" android:layout_margin="1dp" android:padding="0dp" android:text="2" android:textColor="@color/md_theme_onPrimary" />
+                        <Button android:id="@+id/threeButton" style="@style/Widget.Material3.Button.ElevatedButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_columnWeight="1" android:layout_margin="1dp" android:padding="0dp" android:text="3" android:textColor="@color/md_theme_onPrimary" />
+                        <Button android:id="@+id/fourButton" style="@style/Widget.Material3.Button.ElevatedButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_columnWeight="1" android:layout_margin="1dp" android:padding="0dp" android:text="4" android:textColor="@color/md_theme_onPrimary" />
+                        <Button android:id="@+id/fiveButton" style="@style/Widget.Material3.Button.ElevatedButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_columnWeight="1" android:layout_margin="1dp" android:padding="0dp" android:text="5" android:textColor="@color/md_theme_onPrimary" />
+                        <Button android:id="@+id/sixButton" style="@style/Widget.Material3.Button.ElevatedButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_columnWeight="1" android:layout_margin="1dp" android:padding="0dp" android:text="6" android:textColor="@color/md_theme_onPrimary" />
+                        <Button android:id="@+id/sevenButton" style="@style/Widget.Material3.Button.ElevatedButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_columnWeight="1" android:layout_margin="1dp" android:padding="0dp" android:text="7" android:textColor="@color/md_theme_onPrimary" />
+                        <Button android:id="@+id/eightButton" style="@style/Widget.Material3.Button.ElevatedButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_columnWeight="1" android:layout_margin="1dp" android:padding="0dp" android:text="8" android:textColor="@color/md_theme_onPrimary" />
+                        <Button android:id="@+id/nineButton" style="@style/Widget.Material3.Button.ElevatedButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_columnWeight="1" android:layout_margin="1dp" android:padding="0dp" android:text="9" android:textColor="@color/md_theme_onPrimary" />
                     </GridLayout>
 
                     <LinearLayout
@@ -90,7 +90,7 @@
                             android:padding="0dp"
                             android:textSize="12sp"
                             android:text="Hint (3)"
-                            android:textColor="@color/white" />
+                            android:textColor="@color/md_theme_onPrimary" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/notesToggleButton"
@@ -103,7 +103,7 @@
                             android:textSize="12sp"
                             android:checkable="true"
                             android:text="Notes"
-                            android:textColor="@color/white" />
+                            android:textColor="@color/md_theme_onPrimary" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -121,7 +121,7 @@
                             android:padding="0dp"
                             android:textSize="12sp"
                             android:text="Save"
-                            android:textColor="@color/white" />
+                            android:textColor="@color/md_theme_onPrimary" />
 
                         <CheckBox
                             android:id="@+id/lockCheckBox"
@@ -131,7 +131,7 @@
                             android:layout_margin="1dp"
                             android:text="Lock"
                             android:textSize="12sp"
-                            android:textColor="@color/text_primary" />
+                            android:textColor="@color/md_theme_onBackground" />
                     </LinearLayout>
 
                     <Button
@@ -143,7 +143,7 @@
                         android:padding="0dp"
                         android:textSize="12sp"
                         android:text="Delete"
-                        android:textColor="@color/white" />
+                        android:textColor="@color/md_theme_onPrimary" />
 
                     <Button
                         android:id="@+id/mainMenuButton"
@@ -154,7 +154,7 @@
                         android:padding="0dp"
                         android:textSize="12sp"
                         android:text="Back"
-                        android:textColor="@color/white" />
+                        android:textColor="@color/md_theme_onPrimary" />
                 </LinearLayout>
             </ScrollView>
 
@@ -167,6 +167,8 @@
             android:layout_gravity="bottom|end"
             android:layout_margin="16dp"
             android:contentDescription="New Game"
+            app:backgroundTint="@color/md_theme_secondaryContainer"
+            app:tint="@color/md_theme_onSecondaryContainer"
             app:srcCompat="@android:drawable/ic_menu_rotate" />
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>

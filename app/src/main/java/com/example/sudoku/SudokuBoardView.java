@@ -12,6 +12,7 @@ import android.view.View;
 
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 
 import java.util.List;
 
@@ -49,24 +50,26 @@ public class SudokuBoardView extends View {
         super(context, attrs);
 
         thickLinePaint.setStyle(Paint.Style.STROKE);
-        thickLinePaint.setColor(ContextCompat.getColor(context, R.color.black));
+        thickLinePaint.setColor(ContextCompat.getColor(context, R.color.md_theme_onPrimary));
         thickLinePaint.setStrokeWidth(6F);
 
         thinLinePaint.setStyle(Paint.Style.STROKE);
-        thinLinePaint.setColor(ContextCompat.getColor(context, R.color.black));
+        thinLinePaint.setColor(ContextCompat.getColor(context, R.color.md_theme_outline));
         thinLinePaint.setStrokeWidth(2F);
 
         selectedCellPaint.setStyle(Paint.Style.FILL);
-        selectedCellPaint.setColor(ContextCompat.getColor(context, R.color.md_theme_primaryFixedDim_highContrast));
+        selectedCellPaint.setColor(ColorUtils.setAlphaComponent(
+            ContextCompat.getColor(context, R.color.md_theme_primary), 120));
 
         conflictingCellPaint.setStyle(Paint.Style.FILL);
-        conflictingCellPaint.setColor(ContextCompat.getColor(context, R.color.md_theme_tertiary));
+        conflictingCellPaint.setColor(ContextCompat.getColor(context, R.color.cell_conflicting));
 
         highlightedNumberPaint.setStyle(Paint.Style.FILL);
-        highlightedNumberPaint.setColor(Color.argb(100, 100, 200, 100)); // Pale green for same numbers
+        highlightedNumberPaint.setColor(ColorUtils.setAlphaComponent(
+            ContextCompat.getColor(context, R.color.md_theme_secondary), 110));
 
         textPaint.setStyle(Paint.Style.FILL_AND_STROKE);
-        textPaint.setColor(ContextCompat.getColor(context, R.color.black));
+        textPaint.setColor(ContextCompat.getColor(context, R.color.md_theme_onPrimary));
         textPaint.setTextSize(64F);
         textPaint.setAntiAlias(true);
 
@@ -82,15 +85,16 @@ public class SudokuBoardView extends View {
         errorTextPaint.setAntiAlias(true);
 
         noteTextPaint.setStyle(Paint.Style.FILL_AND_STROKE);
-        noteTextPaint.setColor(ContextCompat.getColor(context, R.color.black));
+        noteTextPaint.setColor(ContextCompat.getColor(context, R.color.md_theme_onPrimary));
         noteTextPaint.setTextSize(20F);
         noteTextPaint.setAntiAlias(true);
 
         startingCellBackgroundPaint.setStyle(Paint.Style.FILL);
-        startingCellBackgroundPaint.setColor(ContextCompat.getColor(context, R.color.md_theme_secondaryContainer_mediumContrast));
+        startingCellBackgroundPaint.setColor(ContextCompat.getColor(context, R.color.cell_starting_bg));
 
         errorCellPaint.setStyle(Paint.Style.FILL);
-        errorCellPaint.setColor(Color.argb(100, 255, 0, 0)); // Red for errors
+        errorCellPaint.setColor(ColorUtils.setAlphaComponent(
+            ContextCompat.getColor(context, R.color.md_theme_error), 110));
           }
 
     @Override
