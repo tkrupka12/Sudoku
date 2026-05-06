@@ -18,6 +18,7 @@ public class SudokuGame {
     public MutableLiveData<Boolean> wrongNumberLiveData = new MutableLiveData<>();
     public MutableLiveData<Integer> activeNumberLiveData = new MutableLiveData<>(0);
     public MutableLiveData<Boolean> numberLockLiveData = new MutableLiveData<>(false);
+    public MutableLiveData<Boolean> noteModeLiveData = new MutableLiveData<>(false);
     public MutableLiveData<Boolean> puzzleSolvedLiveData = new MutableLiveData<>(false);
 
     private int selectedRow = -1;
@@ -31,6 +32,12 @@ public class SudokuGame {
     private static final String KEY_GRID = "SudokuGrid";
     private static final String KEY_SOLUTION = "SudokuSolution";
     private static final String KEY_HINTS = "SudokuHints";
+    private static final String KEY_SELECTED_ROW = "SelectedRow";
+    private static final String KEY_SELECTED_COL = "SelectedCol";
+    private static final String KEY_ACTIVE_NUMBER = "ActiveNumber";
+    private static final String KEY_NUMBER_LOCK = "NumberLock";
+    private static final String KEY_NOTE_MODE = "NoteMode";
+    private static final String KEY_GAME_IN_PROGRESS = "GameInProgress";
 
     private int activeNumber = 0; // The number the user wants to lock
     private boolean isNumberLockEnabled = false;
@@ -52,6 +59,7 @@ public class SudokuGame {
 
     public void setNoteModeEnabled(boolean enabled) {
         this.isNoteModeEnabled = enabled;
+        this.noteModeLiveData.postValue(enabled);
     }
 
     public boolean isNoteModeEnabled() {
@@ -196,6 +204,12 @@ public class SudokuGame {
                 .putString(KEY_GRID, sbGrid.toString())
                 .putString(KEY_SOLUTION, sbSolution.toString())
                 .putInt(KEY_HINTS, hintsLeft)
+                .putInt(KEY_SELECTED_ROW, selectedRow)
+                .putInt(KEY_SELECTED_COL, selectedCol)
+                .putInt(KEY_ACTIVE_NUMBER, activeNumber)
+                .putBoolean(KEY_NUMBER_LOCK, isNumberLockEnabled)
+                .putBoolean(KEY_NOTE_MODE, isNoteModeEnabled)
+                .putBoolean(KEY_GAME_IN_PROGRESS, !isPuzzleSolved)
                 .apply();
     }
 
@@ -203,19 +217,33 @@ public class SudokuGame {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         String savedGrid = prefs.getString(KEY_GRID, null);
         String savedSolution = prefs.getString(KEY_SOLUTION, null);
-        if (savedGrid == null || savedSolution == null) {
-            reset(35);
+        if (savedGrid == null || savedSolution == null || !prefs.getBoolean(KEY_GAME_IN_PROGRESS, false)) {
+            reset(40);
             return;
         }
 
         String[] cellStrings = savedGrid.split(",");
         if (cellStrings.length != 81) {
-            reset(35);
+            reset(40);
             return;
         }
 
         hintsLeft = prefs.getInt(KEY_HINTS, 3);
         hintsLeftLiveData.postValue(hintsLeft);
+        
+        selectedRow = prefs.getInt(KEY_SELECTED_ROW, -1);
+        selectedCol = prefs.getInt(KEY_SELECTED_COL, -1);
+        selectedCellLiveData.postValue(new Pair<>(selectedRow, selectedCol));
+        
+        activeNumber = prefs.getInt(KEY_ACTIVE_NUMBER, 0);
+        activeNumberLiveData.postValue(activeNumber);
+        
+        isNumberLockEnabled = prefs.getBoolean(KEY_NUMBER_LOCK, false);
+        numberLockLiveData.postValue(isNumberLockEnabled);
+        
+        isNoteModeEnabled = prefs.getBoolean(KEY_NOTE_MODE, false);
+        noteModeLiveData.postValue(isNoteModeEnabled);
+        
         isPuzzleSolved = false;
         puzzleSolvedLiveData.postValue(false);
 
@@ -230,7 +258,7 @@ public class SudokuGame {
             int nPos = data.indexOf('N');
             if (nPos != -1) {
                 for (int j = nPos + 1; j < data.length(); j++) {
-                    cell.toggleNote(Character.getNumericValue(data.charAt(j)));
+                    cell.getNotes().add(Character.getNumericValue(data.charAt(j)));
                 }
             }
             cells.add(cell);
@@ -274,6 +302,13 @@ public class SudokuGame {
         selectedRow = -1;
         selectedCol = -1;
         selectedCellLiveData.postValue(new Pair<>(-1, -1));
+        
+        activeNumber = 0;
+        activeNumberLiveData.postValue(0);
+        isNumberLockEnabled = false;
+        numberLockLiveData.postValue(false);
+        isNoteModeEnabled = false;
+        noteModeLiveData.postValue(false);
     }
 
     private void updatePuzzleSolvedState() {
@@ -391,5 +426,10 @@ public class SudokuGame {
             if (grid[3 * (r / 3) + i / 3][3 * (c / 3) + i % 3] == num) return false;
         }
         return true;
+    }
+
+    public static boolean isGameSaved(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return prefs.getBoolean(KEY_GAME_IN_PROGRESS, false) && prefs.contains(KEY_GRID);
     }
 }

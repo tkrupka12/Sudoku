@@ -2,7 +2,6 @@ package com.example.sudoku;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.Typeface;
@@ -50,11 +49,11 @@ public class SudokuBoardView extends View {
         super(context, attrs);
 
         thickLinePaint.setStyle(Paint.Style.STROKE);
-        thickLinePaint.setColor(ContextCompat.getColor(context, R.color.md_theme_onPrimary));
+        thickLinePaint.setColor(ContextCompat.getColor(context, R.color.grid_line));
         thickLinePaint.setStrokeWidth(6F);
 
         thinLinePaint.setStyle(Paint.Style.STROKE);
-        thinLinePaint.setColor(ContextCompat.getColor(context, R.color.md_theme_outline));
+        thinLinePaint.setColor(ContextCompat.getColor(context, R.color.grid_line));
         thinLinePaint.setStrokeWidth(2F);
 
         selectedCellPaint.setStyle(Paint.Style.FILL);

@@ -8,17 +8,14 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.Button;
 
-import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
-import androidx.core.view.GravityCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.preference.PreferenceManager;
 
 import com.example.sudoku.databinding.ActivityMainBinding;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.navigation.NavigationView;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.Arrays;
@@ -39,30 +36,12 @@ public class MainActivity extends AppCompatActivity implements SudokuBoardView.O
 
         setSupportActionBar(binding.toolbar);
 
-        ActionBarDrawerToggle toggle = new ActionBarDrawerToggle(
-                this, binding.drawerLayout, binding.toolbar,
-                R.string.drawer_open, R.string.drawer_close);
-        binding.drawerLayout.addDrawerListener(toggle);
-        toggle.syncState();
-
-        binding.navView.setNavigationItemSelectedListener(item -> {
-            int id = item.getItemId();
-            if (id == R.id.nav_settings) {
-                Intent intent = new Intent(this, SettingsActivity.class);
-                startActivity(intent);
-            } else if (id == R.id.nav_about) {
-                showAboutDialog();
-            }
-            binding.drawerLayout.closeDrawer(GravityCompat.START);
-            return true;
-        });
-
         viewModel = new ViewModelProvider(this).get(SudokuViewModel.class);
 
         binding.sudokuBoardView.registerListener(this);
 
         viewModel.getSudokuGame().selectedCellLiveData.observe(this, cell -> {
-            if (cell != null) {
+            if (cell != null && cell.first != -1) {
                 binding.sudokuBoardView.updateSelectedCellUI(cell.first, cell.second);
             }
         });
@@ -103,7 +82,13 @@ public class MainActivity extends AppCompatActivity implements SudokuBoardView.O
         });
 
         viewModel.getSudokuGame().numberLockLiveData.observe(this, isLocked -> {
+            binding.lockCheckBox.setChecked(isLocked);
             updateNumberButtonsHighlight(buttons, viewModel.getSudokuGame().getActiveNumber(), isLocked);
+        });
+
+        viewModel.getSudokuGame().noteModeLiveData.observe(this, isNoteMode -> {
+            binding.notesToggleButton.setChecked(isNoteMode);
+            binding.notesToggleButton.setText(isNoteMode ? "Notes: ON" : "Notes: OFF");
         });
 
         for (int i = 0; i < buttons.size(); i++) {
@@ -130,7 +115,6 @@ public class MainActivity extends AppCompatActivity implements SudokuBoardView.O
         binding.notesToggleButton.setOnClickListener(v -> {
             boolean isChecked = ((MaterialButton) v).isChecked();
             viewModel.getSudokuGame().setNoteModeEnabled(isChecked);
-            binding.notesToggleButton.setText(isChecked ? "Notes: ON" : "Notes: OFF");
         });
 
         binding.lockCheckBox.setOnCheckedChangeListener((buttonView, isChecked) -> 
@@ -152,6 +136,13 @@ public class MainActivity extends AppCompatActivity implements SudokuBoardView.O
             // Load saved game if exists, otherwise starts a new one internally
             viewModel.getSudokuGame().load(this);
         }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        // Auto-save when leaving the app
+        viewModel.getSudokuGame().save(this);
     }
 
     @Override
@@ -196,8 +187,8 @@ public class MainActivity extends AppCompatActivity implements SudokuBoardView.O
 
     private void showAboutDialog() {
         new AlertDialog.Builder(this)
-                .setTitle(R.string.how_to_play_title)
-                .setMessage(R.string.how_to_play_message)
+                .setTitle(R.string.about_title)
+                .setMessage(R.string.about_message)
                 .setPositiveButton("OK", null)
                 .show();
     }
