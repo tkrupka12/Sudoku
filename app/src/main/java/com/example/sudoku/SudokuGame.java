@@ -71,17 +71,6 @@ public class SudokuGame {
         this.isErrorCheckingEnabled = enabled;
     }
 
-    public boolean isNoteModeEnabled() {
-        return isNoteModeEnabled;
-    }
-
-    public Cell getCell(int row, int col) {
-        if (row >= 0 && row < 9 && col >= 0 && col < 9) {
-            return cells.get(row * 9 + col);
-        }
-        return null;
-    }
-
     public void setActiveNumber(int number) {
         this.activeNumber = number;
         this.activeNumberLiveData.postValue(number);
@@ -391,14 +380,6 @@ public class SudokuGame {
         }
     }
 
-    public boolean hasUniqueSolution() {
-        int[][] grid = new int[9][9];
-        for (Cell cell : cells) {
-            grid[cell.getRow()][cell.getCol()] = cell.getValue();
-        }
-        return countSolutions(grid, 2) == 1;
-    }
-
     private int[][] copyGrid(int[][] grid) {
         int[][] copy = new int[9][9];
         for (int row = 0; row < 9; row++) {
@@ -441,10 +422,5 @@ public class SudokuGame {
             if (grid[3 * (r / 3) + i / 3][3 * (c / 3) + i % 3] == num) return false;
         }
         return true;
-    }
-
-    public static boolean isGameSaved(Context context) {
-        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        return prefs.getBoolean(KEY_GAME_IN_PROGRESS, false) && prefs.contains(KEY_GRID);
     }
 }
