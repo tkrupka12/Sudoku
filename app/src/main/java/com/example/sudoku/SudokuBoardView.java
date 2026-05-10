@@ -65,7 +65,7 @@ public class SudokuBoardView extends View {
 
         highlightedNumberPaint.setStyle(Paint.Style.FILL);
         highlightedNumberPaint.setColor(ColorUtils.setAlphaComponent(
-            ContextCompat.getColor(context, R.color.md_theme_secondary), 110));
+            ContextCompat.getColor(context, R.color.md_theme_tertiary), 110));
 
         textPaint.setStyle(Paint.Style.FILL_AND_STROKE);
         textPaint.setColor(ContextCompat.getColor(context, R.color.md_theme_onPrimary));
@@ -99,7 +99,9 @@ public class SudokuBoardView extends View {
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
-        int sizePixels = Math.min(widthMeasureSpec, heightMeasureSpec);
+        int width = MeasureSpec.getSize(widthMeasureSpec);
+        int height = MeasureSpec.getSize(heightMeasureSpec);
+        int sizePixels = Math.min(width, height);
         setMeasuredDimension(sizePixels, sizePixels);
     }
 

@@ -41,7 +41,7 @@ public class MainActivity extends AppCompatActivity implements SudokuBoardView.O
         binding.sudokuBoardView.registerListener(this);
 
         viewModel.getSudokuGame().selectedCellLiveData.observe(this, cell -> {
-            if (cell != null && cell.first != -1) {
+            if (cell != null) {
                 binding.sudokuBoardView.updateSelectedCellUI(cell.first, cell.second);
             }
         });
@@ -61,6 +61,7 @@ public class MainActivity extends AppCompatActivity implements SudokuBoardView.O
         viewModel.getSudokuGame().wrongNumberLiveData.observe(this, isWrong -> {
             if (Boolean.TRUE.equals(isWrong)) {
                 Snackbar.make(binding.getRoot(), "Wrong Number!", Snackbar.LENGTH_SHORT).show();
+                viewModel.getSudokuGame().acknowledgeWrongNumber();
             }
         });
 
@@ -128,13 +129,15 @@ public class MainActivity extends AppCompatActivity implements SudokuBoardView.O
             Snackbar.make(binding.getRoot(), "New Game Started", Snackbar.LENGTH_SHORT).show();
         });
 
-        // Handle Intent actions (New Game vs Continue)
-        String action = getIntent().getStringExtra("ACTION");
-        if ("NEW".equals(action)) {
-            viewModel.getSudokuGame().reset(40);
-        } else {
-            // Load saved game if exists, otherwise starts a new one internally
-            viewModel.getSudokuGame().load(this);
+        // Only handle Intent actions if this is the first time the Activity is created
+        if (savedInstanceState == null) {
+            String action = getIntent().getStringExtra("ACTION");
+            if ("NEW".equals(action)) {
+                viewModel.getSudokuGame().reset(40);
+            } else if (!viewModel.getSudokuGame().isGameStarted()) {
+                // Only load if a game isn't already active in the ViewModel
+                viewModel.getSudokuGame().load(this);
+            }
         }
     }
 
@@ -158,6 +161,7 @@ public class MainActivity extends AppCompatActivity implements SudokuBoardView.O
         
         binding.sudokuBoardView.setHighlightNumbers(highlightNumbers);
         binding.sudokuBoardView.setInstantErrorChecking(errorChecking);
+        viewModel.getSudokuGame().setErrorCheckingEnabled(errorChecking);
     }
 
     @Override

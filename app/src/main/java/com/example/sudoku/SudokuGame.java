@@ -42,11 +42,16 @@ public class SudokuGame {
     private int activeNumber = 0; // The number the user wants to lock
     private boolean isNumberLockEnabled = false;
     private boolean isNoteModeEnabled = false;
+    private boolean isErrorCheckingEnabled = true;
     private boolean isPuzzleSolved = false;
+    private boolean isInitialized = false;
 
     public SudokuGame() {
         cells = new ArrayList<>();
-        reset(40);
+    }
+
+    public boolean isGameStarted() {
+        return isInitialized && cells != null && !cells.isEmpty();
     }
 
     public void setNumberLockEnabled(boolean enabled) {
@@ -60,6 +65,10 @@ public class SudokuGame {
     public void setNoteModeEnabled(boolean enabled) {
         this.isNoteModeEnabled = enabled;
         this.noteModeLiveData.postValue(enabled);
+    }
+
+    public void setErrorCheckingEnabled(boolean enabled) {
+        this.isErrorCheckingEnabled = enabled;
     }
 
     public boolean isNoteModeEnabled() {
@@ -103,7 +112,7 @@ public class SudokuGame {
             }
         } else {
             cell.setValue(number);
-            if (number != 0 && number != solutionGrid[selectedRow][selectedCol]) {
+            if (isErrorCheckingEnabled && number != 0 && number != solutionGrid[selectedRow][selectedCol]) {
                 wrongNumberLiveData.postValue(true);
             }
         }
@@ -157,6 +166,10 @@ public class SudokuGame {
         hintsLeftLiveData.postValue(hintsLeft);
         cellsLiveData.postValue(cells);
         updatePuzzleSolvedState();
+    }
+
+    public void acknowledgeWrongNumber() {
+        wrongNumberLiveData.postValue(false);
     }
 
     public void acknowledgePuzzleSolved() {
@@ -221,6 +234,7 @@ public class SudokuGame {
             reset(40);
             return;
         }
+        isInitialized = true;
 
         String[] cellStrings = savedGrid.split(",");
         if (cellStrings.length != 81) {
@@ -276,6 +290,7 @@ public class SudokuGame {
     }
 
     public void reset(int cellsToKeep) {
+        isInitialized = true;
         cells.clear();
         int[][] grid = new int[9][9];
         fillBoard(grid);
